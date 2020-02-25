@@ -40,7 +40,7 @@ This will make sure that tests pass, you have followed coding guidelines (pylint
 
 | What | Command |
 | ---- | ------- |
-| Unit tests | tox -e test
+| Unit tests | tox -e py{35,36,37,38}
 | Code style | tox -e lint
 | Protobuf | tox -e protobuf
 
