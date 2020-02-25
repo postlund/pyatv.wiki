@@ -62,7 +62,7 @@ Recommended way to run unit tests:
 $ pytest --log-level=debug --disable-warnings
 ```
 
-Warnings are because of deprecated `loop` argument in lots of places. This flag will be lifted eventually. See [[Testing]] for details regarding tests.
+Warnings are disabled because of deprecated `loop` argument in lots of places. This flag will be lifted eventually. See [[Testing]] for details regarding tests.
 
 ## Documentation
 
