@@ -1,1 +1,1 @@
-TBD
+This pages intends to shed some light on the general architecture in `pyatv`. It is work-in-progress, feel free to make improvements or open an [issue](https://github.com/postlund/pyatv/issues/new?assignees=&labels=question&template=question-or-idea.md&title=) if you need clarifications.
