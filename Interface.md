@@ -1,4 +1,4 @@
-This page covers toptics regarding the public interface provided to developers using `pyatv`.
+This page covers topics regarding the public interface provided to developers using `pyatv`.
 
 # All Interfaces
 
