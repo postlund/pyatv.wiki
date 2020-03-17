@@ -64,6 +64,18 @@ $ pytest --log-level=debug --disable-warnings
 
 Warnings are disabled because of deprecated `loop` argument in lots of places. This flag will be lifted eventually. See [[Testing]] for details regarding tests.
 
+## Re-formatting code
+
+All python code is formatted using [black](https://github.com/psf/black), so you don't have to care about how the code looks. Just let black take care of it:
+
+```shell
+$ black .
+All done! ✨ 🍰 ✨
+77 files left unchanged.
+```
+
+Code formatting is checked by `tox`, so it's not possible to check in code if it doesn't comply with black.
+
 ## Documentation
 
 **NB: This step currently requires docker and is only tested on Linux!**
