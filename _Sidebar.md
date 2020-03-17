@@ -1,5 +1,6 @@
 **Before**
 
+* [[Home]]
 * [[Architecture]]
 * [[Development Environment]]
 
