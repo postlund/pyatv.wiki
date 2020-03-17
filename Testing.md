@@ -4,7 +4,7 @@ Testing is an important part of `pyatv` and there are a lots of tests. The inten
 
 # Running Tests
 
-For running tests, please see [Development Environment](../Development-Environment#testing-changes).
+For running tests, please see [Development Environment](Development-Environment#testing-changes).
 
 # Test Structure
 
