@@ -1,6 +1,6 @@
 Testing is an important part of `pyatv` and there are a lots of tests. The intention is not to have full test coverage, i.e. 100% line coverage (since branch coverage is not supported). The reasoning behind this is that it costs too much when it comes to maintaining the tests and the benefits too low. This does *not* mean that it is OK to not test, it just means that some parts might be easier to inspect manually rather than writing tests for. If the code is easy to test, it should be tested!
 
-**NB: Tests are being re-written to `pytest`-like tests, instead of using regular `unittest` tests. You might see a mix of variants until the work is done, see [#443](https://github.com/postlund/pyatv/issues/443).**
+*NB: Tests are being re-written to `pytest`-like tests, instead of using regular `unittest` tests. You might see a mix of variants until the work is done, see [#443](https://github.com/postlund/pyatv/issues/443).*
 
 # Test Structure
 
@@ -63,7 +63,7 @@ Here the fake device is configured to play video with some properties set. The p
 
 Also, there are two new concepts introduced here: polling for a state (`await self.playing(...)`) and `faketime`. These are covered next.
 
-## Illustration of Function Tests
+## Illustration of Functional Tests
 
 Here is a simple illustration of how to think of a functional test case:
 
