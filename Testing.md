@@ -2,6 +2,10 @@ Testing is an important part of `pyatv` and there are a lots of tests. The inten
 
 *NB: Tests are being re-written to `pytest`-like tests, instead of using regular `unittest` tests. You might see a mix of variants until the work is done, see [#443](https://github.com/postlund/pyatv/issues/443).*
 
+# Running Tests
+
+For running tests, please see [Development Environment](../Development-Environment#testing-changes).
+
 # Test Structure
 
 All tests reside in `tests` and follow the same structure as in the code directory (`pyatv/`). `AirPlay` tests can for instance be found in `tests/airplay`. Most tests are regular unit tests, but there are also functional tests that tests `pyatv` on interface level (see [Types of Tests](#types-of-tests) for more details). They have `functional` in their file names and there are three functional tests suites:
