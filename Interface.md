@@ -22,11 +22,11 @@ When adding a new interface or updating an existing one, consider the following:
 
 ## Adding a new Interface
 
-Add a new interface by defining it in `interface.py`. In general you need to add one interface (class) and also add a property to `interface.AppleTV` used to access the interface. 
+Add a new interface by defining it in `interface.py`. In general you need to add one interface (class) and also add a property to `interface.AppleTV` used to access the interface. General considerations mentioned above must also be taken into account. You can look at [this](https://github.com/postlund/pyatv/pull/498/commits/bba5a4f03b4dc087f5d8ef44d48c06c3a2360759) commit for some inspiration. The [PR](https://github.com/postlund/pyatv/pull/498) is also a good resource for how the feature was implemented and documented.
 
 ## Changing Existing Interface
 
-TBD
+Changing an already existing interface is generally simpler than adding a new one. Follow the same guidelines as above and there should be no problems.
 
 ## Features
 
