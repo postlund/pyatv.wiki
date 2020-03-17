@@ -1,19 +1,24 @@
 This page covers topics regarding the public interface provided to developers using `pyatv`.
 
-# All Interfaces
+# External Interfaces
 
-The external interface is documented in the [user documentation](https://postlund.github.io/pyatv//development/api_reference/) (no need do duplicate it here). Everything else should be considered private, with potentials exceptions listed under [Known Issues](#known-issues).
+The external interface is documented in the [developer documentation](https://pyatv.dev/development/api_reference/) (no need do duplicate it here). Everything else should be considered private.
 
 In general these interfaces shall not be altered in such a way that it breaks conformity with released versions of `pyatv`. It is however OK to change an interface on `master` that has not yet been released as part of the development cycle.
 
 If a breaking change must be made:
+
 * Create issue describing the breaking change, add the `breaking change` label
-* Update the [Migration](https://postlund.github.io/pyatv/support/migration/) page
+* Update the [Migration](https://pyatv.dev/support/migration/) page
 * Make sure this change is clearly marked in `CHANGES.md` (responsibility of @postlund)
 
-## Known Issues
+When adding a new interface or updating an existing one, consider the following:
 
-Currently no known issues.
+* Make necessary changes in `interface.py`
+* Is your addition a [feature](#features)?
+* Reflect your changes in the protocols (e.g. `dmap/__init__.py` and `mrp/__init__.py`)
+* Update [documentation](../Documentation#interfaces)
+* Generate API reference (`./scripts/api.py generate`)
 
 ## Adding a new Interface
 
