@@ -17,7 +17,7 @@ Currently no known issues.
 
 ## Adding a new Interface
 
-Add a new interface by defining it in `interface.py`. 
+Add a new interface by defining it in `interface.py`. In general you need to add one interface (class) and also add a property to `interface.AppleTV` used to access the interface. 
 
 ## Changing Existing Interface
 
