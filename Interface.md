@@ -17,7 +17,7 @@ When adding a new interface or updating an existing one, consider the following:
 * Make necessary changes in `interface.py`
 * Is your addition a [feature](#features)?
 * Reflect your changes in the protocols (e.g. `dmap/__init__.py` and `mrp/__init__.py`)
-* Update [documentation](../Documentation#interfaces)
+* Update [documentation](Documentation#interfaces)
 * Generate API reference (`./scripts/api.py generate`)
 
 ## Adding a new Interface
