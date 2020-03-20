@@ -49,23 +49,3 @@ Enter PIN on screen: 1111
 Pairing seems to have succeeded, yey!
 You may now use these credentials: e734ea6c2b6257de7...
 ```
-
-A new fake device is created for each new connection. That means that any potential state a device has is lost once the connection is closed. This can be illustrated with `power_state`:
-
-```shell
-$ atvremote -n FakeMRP power_state
-PowerState.On
-$ atvremote -n FakeMRP turn_off
-$ atvremote -n FakeMRP power_state
-PowerState.On
-```
-If however all commands are issued during the same connection, it will work as intended:
-
-```shell
-$ atvremote -n FakeMRP power_state turn_off power_state turn_on power_state
-PowerState.On
-PowerState.Off
-PowerState.On
-```
-
-Using the same state for all connections is a future improvement.
