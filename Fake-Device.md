@@ -58,7 +58,7 @@ PowerState.On
 $ atvremote -n FakeMRP turn_off
 $ atvremote -n FakeMRP power_state
 PowerState.On
-```¨
+```
 If however all commands are issued during the same connection, it will work as intended:
 
 ```shell
