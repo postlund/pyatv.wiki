@@ -49,3 +49,16 @@ Enter PIN on screen: 1111
 Pairing seems to have succeeded, yey!
 You may now use these credentials: e734ea6c2b6257de7...
 ```
+
+Partial support for maintaining device state is implemented, but not for everything. Here is a simple example:
+
+```shell
+$ atvremote -n FakeMRP power_state
+PowerState.On
+$ atvremote -n FakeMRP turn_off
+$ atvremote -n FakeMRP power_state
+PowerState.Off
+$ atvremote -n FakeMRP turn_on
+$ atvremote -n FakeMRP power_state
+PowerState.On
+```
