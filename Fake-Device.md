@@ -1,25 +1,31 @@
-Fake devices are used in the functional tests to verify that `pyatv` works as expected. It is however convenient to have a fake device that you can interact with using `atvremote`. The script `scripts/fake_device.py` is supposed to fill this gap until proper support is built into `pyatv` (see [#334](https://github.com/postlund/pyatv/issues/334) and [#518](https://github.com/postlund/pyatv/issues/518)).
+A fake device is used in the functional tests to verify that `pyatv` works as expected. It is however convenient to have a fake device that you can interact with using `atvremote`. The script `scripts/fake_device.py` is supposed to fill this gap until proper support is built into `pyatv` (see [#334](https://github.com/postlund/pyatv/issues/334) and [#518](https://github.com/postlund/pyatv/issues/518)).
 
-Beware that command line flags and options might change at any time due to new features. This script is only meant as development aid.
+*Beware that command line flags and options might change at any time due to new features. This script is only meant as development aid.*
 
 # Features
 
-This script currently only supports a basic `MRP` device with the following functionality:
+This is the current feature set:
 
-* It is found when scanning
-* Device reports idle state (nothing playing)
+* All protocols are supported (DMAP, MRP, AirPlay) - amount of functionality varies
+* Protocols are found when scanning, e.g. supports Zeroconf
+* Device reports idle state (nothing playing) by default
 * Commands sent to it are mostly just logged to console
+* A "demo" mode is included, which cycles between example video, example music and nothing playing every three seconds
 
-Feel free to improve this script!
+No attempts have been made to integrate this with the real Remote app in iOS, which means that it probably doesn't work. At least basic support for this would be nice.
+
+**Feel free to improve this script and the protocols implemented by fake device!**
 
 # Example Usage
 
-By default, the device will broadcast `127.0.0.1` as IP address in Zeroconf, so it is only usable on localhost. You can change this with `--local-ip`. It is also possible to enable debug logs with `--debug`.
+By default, the device will broadcast `127.0.0.1` as IP address in Zeroconf, so it is only usable on localhost. You can change this with `--local-ip`. It is also possible to enable debug logs with `--debug`. No protocol is selected by default, so you need to specify at least one for the script to run (but you may specify as many as you like). Valid flags are `--mrp`, `--mrp` and `--airplay`.
 
-Start the fake device:
+## Single Protocol
+
+Start an `MRP` fake device:
 
 ```shell
-$ ./scripts/fake_device.py 
+$ ./scripts/fake_device.py --mrp 
 Press ENTER to quit
 ```
 
@@ -29,7 +35,7 @@ Run `atvremote` from another terminal:
 $ atvremote scan
 Scan Results
 ========================================
-       Name: FakeMRP
+       Name: FakeATV
    Model/SW: Unknown Model tvOS 13.x build 17K499
     Address: 127.0.0.1
         MAC: 40:CB:C0:12:34:56
@@ -38,17 +44,161 @@ Identifiers:
 Services:
  - Protocol: MRP, Port: 32781, Credentials: None
 
-$ atvremote -n FakeMRP playing
+$ atvremote -n FakeATV playing
   Media type: Unknown
 Device state: Idle
       Repeat: Off
      Shuffle: Off
 
-$ atvremote -n FakeMRP --protocol mrp pair
+$ atvremote -n FakeATV --protocol mrp pair
 Enter PIN on screen: 1111
 Pairing seems to have succeeded, yey!
 You may now use these credentials: e734ea6c2b6257de7...
 ```
+
+## Multiple Protocols
+
+It is possible to use multiple protocols:
+
+```shell
+$ ./scripts/fake_device.py --mrp --dmap --airplay
+Press ENTER to quit
+```
+
+And then scan for them:
+
+```shell
+$ atvremote scan
+Scan Results
+========================================
+       Name: FakeATV
+   Model/SW: 3 tvOS 13.x build 17K499
+    Address: 127.0.0.1
+        MAC: 40:CB:C0:12:34:56
+Identifiers:
+ - fakedev
+ - 6D797FD3-3538-427E-A47B-A32FC6CF3A69
+ - 00:01:02:03:04:05
+Services:
+ - Protocol: DMAP, Port: 40747, Credentials: 12345678-6789-1111-2222-012345678911
+ - Protocol: MRP, Port: 40521, Credentials: None
+ - Protocol: AirPlay, Port: 54472, Credentials: None
+```
+
+To interact with a particular protocol:
+
+```shell
+$ atvremote --id fakedev --protocol dmap playing
+  Media type: Unknown
+Device state: Idle
+      Repeat: Off
+     Shuffle: Off
+```
+
+## Demo Mode
+
+There is a "demo mode" that changes between various things that are playing that can be enabled with `--demo`:
+
+```shell
+$ atvremote -n FakeATV playing
+  Media type: Music
+Device state: Paused
+       Title: music
+      Artist: artist
+       Album: album
+       Genre: genre
+    Position: 22/49s (44.9%)
+      Repeat: Off
+     Shuffle: Off
+
+$ atvremote -n FakeATV playing
+  Media type: Unknown
+Device state: Idle
+      Repeat: Off
+     Shuffle: Off
+```
+
+## Push Updates
+
+Only `MRP` supports push update (`DMAP` get stuck in a loop):
+
+```shell
+$ atvremote -n FakeATV push_updates
+Press ENTER to stop
+  Media type: Unknown
+Device state: Idle
+      Repeat: Off
+     Shuffle: Off
+--------------------
+  Media type: Video
+Device state: Paused
+       Title: dummy
+    Position: 3/123s (2.4%)
+      Repeat: Off
+     Shuffle: Off
+--------------------
+  Media type: Music
+Device state: Paused
+       Title: music
+      Artist: artist
+       Album: album
+       Genre: genre
+    Position: 22/49s (44.9%)
+      Repeat: Off
+     Shuffle: Off
+--------------------
+  Media type: Unknown
+Device state: Idle
+      Repeat: Off
+     Shuffle: Off
+--------------------
+```
+
+## Play Media with AirPlay
+
+There is very limited support for `AirPlay`. It is possible to "play" something, but it is just reported as "finished playing", so nothing really happens. But it is possible to call `play_url`:
+
+```shell
+$ atvremote --id fakedev --airplay-credentials 75FBEEC773CFC563:8F06696F2542D70DF59286C761695C485F815BE3D152849E1361282D46AB1493 play_url=http://test
+```
+
+# Pairing
+
+Some level of support for pairing is supported. Each section describes the limitations.
+
+## MRP
+
+More or less full support for pairing is supported. Credentials and PIN code are however hardcoded, so the process will always look the same:
+
+```shell
+$ atvremote --id fakedev --protocol mrp pair
+Enter PIN on screen: 1111
+Pairing seems to have succeeded, yey!
+You may now use these credentials: e734ea6c2b6257de72355e472aa05a4c487e6b463c029ed306df2f01b5636b58:b7e8e084ca1a31dee7dd5fd0ddb1c4cacdc99f5aa0b27f178ecc34bd369c7ad2:35443739374644332d333533382d343237452d413437422d413332464336434633413639:62386265346261642d393338662d343765652d613735632d346238396666393134626430
+
+$ atvremote --id fakedev --protocol mrp --mrp-credentials e734ea6c2b6257de72355e472aa05a4c487e6b463c029ed306df2f01b5636b58:b7e8e084ca1a31dee7dd5fd0ddb1c4cacdc99f5aa0b27f178ecc34bd369c7ad2:35443739374644332d333533382d343237452d413437422d413332464336434633413639:62386265346261642d393338662d343765652d613735632d346238396666393134626430 playing
+  Media type: Unknown
+Device state: Idle
+      Repeat: Off
+     Shuffle: Off
+```
+
+## DMAP
+
+It is possible to initiate the pairing process with `DMAP`, but since verification is usually done on the Apple TV (PIN code is entered on the Apple TV), it is not possible to finish it. Should be easy to fix.
+
+## AirPlay
+
+Pairing is supported, but only with a specific set of credentials. This is because `AirPlay` lacks generic pairing support and just use a static pairing sequence. But it can be done like this:
+
+```shell
+$ atvremote --id fakedev --airplay-credentials 75FBEEC773CFC563:8F06696F2542D70DF59286C761695C485F815BE3D152849E1361282D46AB1493 --protocol airplay pair
+Enter PIN on screen: 2271
+Pairing seems to have succeeded, yey!
+You may now use these credentials: 75FBEEC773CFC563:8F06696F2542D70DF59286C761695C485F815BE3D152849E1361282D46AB1493
+```
+
+# State Support
 
 Partial support for maintaining device state is implemented, but not for everything. Here is a simple example:
 
@@ -62,3 +212,5 @@ $ atvremote -n FakeMRP turn_on
 $ atvremote -n FakeMRP power_state
 PowerState.On
 ```
+
+What is currently playing is currently configured per protocol but should be consolidated in the future (the same thing should be configured once and reported the same over all protocols).
