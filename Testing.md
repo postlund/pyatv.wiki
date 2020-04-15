@@ -18,29 +18,34 @@ All tests reside in `tests` and follow the same structure as in the code directo
 
 Generally, if something protocol specific is to be tested it should be added to the protocol specific test suite. But ideally, as many test cases as possible should be added to `common_functional_tests.py` as this will make sure the interface is identical for all protocols.
 
-## Fake Devices and Usecases
+## Fake Device and Usecases
 
 Testing on interface level, i.e. using the same interface as a developer using `pyatv` would, comes with the big benefit of flexibility. It allows for great freedom when changing code internally within `pyatv` without breaking a lot of tests, so that is why these kinds of tests are preferred. They are called *functional tests* in this context. Some details are however hard to tests using functional tests, so unit tests can be used in those cases.
 
-For functional tests to work, `pyatv` needs something to connect to. For this reason *fake devices* are used. They act like real devices, but takes a lot of shortcus, implement limited functionality and are only meant to be compatible with `pyatv` (for now). The fake devices starts web servers or open TCP ports, depending on what the protocol uses and the test then sets everything up and connects to it. It short, it looks a bit like this:
+For functional tests to work, `pyatv` needs something to connect to. For this reason a *fake device* is used. It acts like a real devices, but takes a lot of shortcus, implement limited functionality and are only meant to be compatible with `pyatv` (for now). The fake device starts web servers or open TCP ports, depending on what the protocol uses and the test then sets everything up and connects to it. It short, it looks a bit like this:
 
 ```python
     async def setUpAsync(self):
         await super().setUpAsync()
-        self.conf = AppleTV("127.0.0.1", "Test device")
-        self.conf.add_service(MrpService("mrp_id", self.fake_atv.port))
+        self.conf = AppleTV(IPv4Address("127.0.0.1"), "Test device")
+        self.conf.add_service(
+            MrpService("mrp_id", self.fake_atv.get_port(Protocol.MRP))
+        )
         self.conf.add_service(
             AirPlayService("airplay_id", self.server.port, DEVICE_CREDENTIALS)
         )
         self.atv = await self.get_connected_device()
 
+    async def get_application(self, loop=None):
+        self.fake_atv = FakeAppleTV(self.loop)
+        self.state, self.usecase = self.fake_atv.add_service(Protocol.MRP)
+        self.airplay_state, self.airplay_usecase = self.fake_atv.add_service(
+            Protocol.AirPlay
+        )
+        return self.fake_atv.app
+
     async def get_connected_device(self):
         return await pyatv.connect(self.conf, loop=self.loop)
-
-    async def get_application(self, loop=None):
-        self.fake_atv = FakeAppleTV(self, self.loop)
-        self.usecase = AppleTVUseCases(self.fake_atv)
-        return self.fake_atv.app
 ```
 
 The fake device is assigned to `self.fake_atv` and can be used to for instance get some internal state, like the last pressed button. Notice that `pyatv.connect` is used to connect to it. Also notice that scanning is not tested by the functional tests. There are other tests, that stubs zeroconf, for that.
@@ -63,7 +68,9 @@ Another concept that is introduced here is `usecase`. A usecase is used to alter
             self.assertEqual(playing.position, 3)
 ```
 
-Here the fake device is configured to play video with some properties set. The properties are then fetched via the public interface and verified. There are other usecases as well, just look at the implementations. Keeping this abstractions makes it a lot easier to write tests that are shared amongst protocol and is also easier to read. Please not that there's currently no explicit usecase "interface", so it's tricky to see which usescases are shared between all protocols. This would be nice to improve in the future...
+Here the fake device is configured to play video with some properties set. The properties are then fetched via the public interface and verified. There are other usecases as well, just look at the implementations. Keeping this abstractions makes it a lot easier to write tests that are shared amongst protocol and is also easier to read. Please note that there's currently no explicit usecase "interface", so it's tricky to see which usescases are shared between all protocols. This would be nice to improve in the future...
+
+Previously one fake device existed per protocol. This has been changed to one fake device that can support multiple services (protocols) instead. To add a service to a fake device, call `add_service`. The state and usecase object for that service will be returned.
 
 Also, there are two new concepts introduced here: polling for a state (`await self.playing(...)`) and `faketime`. These are covered next.
 
@@ -106,7 +113,7 @@ Becuase the fake devices uses regular communication protocols, like TCP and HTTP
         await until(lambda: self.fake_atv.last_button_pressed == "up")
 ```
 
-The `up` button is pressed and `self.fake_atv.last_button_pressed` is polled using `await until`, until the correct button is set. The `until` function just calls the provided function until it returns `True`, with a short sleep (0.5s) between each call and a timeout (5s). There's also a convenience method for polling the playing state:
+The `up` button is pressed and `self.fake_atv.last_button_pressed` is polled using `await until`, until the correct button is set. The `until` function just calls the provided function until it returns `True`, with a short sleep between each call and a timeout (5s). There's also a convenience method for polling the playing state:
 
 ```python
     @unittest_run_loop
