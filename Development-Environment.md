@@ -42,7 +42,8 @@ This will make sure that tests pass, you have followed coding guidelines (pylint
 | ---- | ------- |
 | Unit tests | tox -e py{35,36,37,38}
 | Code style | tox -e lint
-| Protobuf | tox -e protobuf
+| Generated Code | tox -e generated
+| Documentation | tox -e docs
 
 ## Updating protobuf Definitions
 
@@ -93,3 +94,5 @@ $ ./scripts/build_doc.sh serve
 ```
 
 Navigate to [http://localhost:4000](http://localhost:4000) to see the result.
+
+The `lint` environment (`tox -e lint`) will do basic spell checking of the documentation (and code) using [codespell](https://github.com/codespell-project/codespell).
