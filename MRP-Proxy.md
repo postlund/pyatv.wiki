@@ -1,1 +1,0 @@
-Sometimes it's interesting to look at the traffic from the Remote app when reverse engineering a new feature. Due to encryption this isn't really possible. However, `pyatv` ships with a proxy that can perform MITM with the traffic. Read all about it [here](https://pyatv.dev/documentation/atvproxy/).
