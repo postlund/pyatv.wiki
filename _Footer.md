@@ -1,1 +1,0 @@
-User documentation is [here](https://pyatv.dev).
